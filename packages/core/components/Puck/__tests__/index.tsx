@@ -473,6 +473,176 @@ describe("Puck", () => {
     }
   });
 
+  it("renders nested slot children while the parent is loading", async () => {
+    jest.useFakeTimers();
+
+    try {
+      let resolveParentData: (() => void) | null = null;
+
+      const nestedConfig: Config = {
+        root: {
+          render: ({ children }) => <div>{children}</div>,
+        },
+        components: {
+          Parent: {
+            fields: { items: { type: "slot" } },
+            resolveData: async () =>
+              await new Promise<{ props: Record<string, never> }>((resolve) => {
+                resolveParentData = () => resolve({ props: {} });
+              }),
+            render: ({ items: Items }: any) => (
+              <Items data-testid="parent-slot" />
+            ),
+          },
+          Box: {
+            fields: { children: { type: "slot" } },
+            render: ({ children: Children }: any) => <Children />,
+          },
+          Child: {
+            fields: {
+              title: {
+                type: "object",
+                objectFields: { text: { type: "text" } },
+              },
+            },
+            render: ({ title }: any) => <div>{title?.text}</div>,
+          },
+        },
+      };
+
+      render(
+        <Puck
+          config={nestedConfig}
+          data={{
+            content: [
+              {
+                type: "Parent",
+                props: {
+                  id: "Parent-1",
+                  items: [
+                    {
+                      type: "Box",
+                      props: {
+                        id: "Box-1",
+                        children: [
+                          {
+                            type: "Child",
+                            props: {
+                              id: "Child-1",
+                              title: { text: "Grandchild" },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          }}
+          iframe={{ enabled: false }}
+        />
+      );
+
+      await act(async () => {
+        jest.advanceTimersByTime(0);
+      });
+      await flush();
+
+      expect(screen.getByText("Grandchild")).toBeInTheDocument();
+
+      await act(async () => {
+        jest.advanceTimersByTime(60);
+      });
+
+      // Parent is loading, so its slot renders through the read-only path
+      await waitFor(() => {
+        expect(screen.getByTestId("parent-slot")).not.toHaveAttribute(
+          "data-puck-dropzone"
+        );
+      });
+      expect(screen.getByText("Grandchild")).toBeInTheDocument();
+
+      await act(async () => {
+        resolveParentData?.();
+      });
+      await flush();
+
+      expect(screen.getByText("Grandchild")).toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("renders read-only slots inside array fields with nested props", async () => {
+    const arrayConfig: Config = {
+      root: {
+        render: ({ children }) => <div>{children}</div>,
+      },
+      components: {
+        List: {
+          fields: {
+            rows: {
+              type: "array",
+              arrayFields: { content: { type: "slot" } },
+            },
+          },
+          render: ({ rows }: any) => (
+            <div>
+              {rows.map(({ content: Content }: any, i: number) => (
+                <Content key={i} data-testid={`row-${i}`} />
+              ))}
+            </div>
+          ),
+        },
+        Child: {
+          fields: {
+            title: {
+              type: "object",
+              objectFields: { text: { type: "text" } },
+            },
+          },
+          render: ({ title }: any) => <div>{title?.text}</div>,
+        },
+      },
+    };
+
+    render(
+      <Puck
+        config={arrayConfig}
+        data={{
+          content: [
+            {
+              type: "List",
+              props: {
+                id: "List-1",
+                rows: [
+                  {
+                    content: [
+                      {
+                        type: "Child",
+                        props: { id: "Child-1", title: { text: "Row child" } },
+                      },
+                    ],
+                  },
+                ],
+              },
+              readOnly: { "rows[*].content": true },
+            },
+          ],
+        }}
+        iframe={{ enabled: false }}
+      />
+    );
+
+    await flush();
+
+    // Read-only slot renders through the read-only path, with nested props intact
+    const row = await screen.findByTestId("row-0");
+    expect(row).not.toHaveAttribute("data-puck-dropzone");
+    expect(within(row).getByText("Row child")).toBeInTheDocument();
+  });
+
   it("marks the canvas entry as non-translatable so browser translation can't break drag-and-drop", async () => {
     // Browser translators (e.g. Google Translate) wrap text nodes in <font>
     // elements, which desyncs React's fiber tree and throws removeChild /

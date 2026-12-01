@@ -57,7 +57,7 @@ import {
 import { ComponentDndData } from "../DraggableComponent";
 
 import { useLinePlaceholder } from "./use-line-placeholder";
-import { getSlotFieldFromPropPath } from "../../lib/get-slot-field-from-prop-path";
+import { getSlotField } from "../../lib/data/get-slot-field";
 
 const DEBUG = false;
 
@@ -582,27 +582,16 @@ const DragDropContextClient = ({
             targetIndex = 0;
           }
 
-          const [targetZoneId, targetZoneProp] = targetZone.split(":");
           const { config, state } = appStore.getState();
-          const targetZoneComponentType =
-            targetZoneId === "root"
-              ? "root"
-              : targetZoneId
-              ? state.indexes.nodes[targetZoneId]?.data.type
-              : null;
-          const targetZoneFields =
-            targetZoneComponentType === "root"
-              ? config.root?.fields
-              : targetZoneComponentType
-              ? config.components[targetZoneComponentType]?.fields
-              : undefined;
-          const targetSlotField = targetZoneProp
-            ? getSlotFieldFromPropPath(targetZoneFields, targetZoneProp)
-            : null;
+          const targetSlotField = getSlotField(
+            targetZone,
+            config,
+            state.indexes.nodes
+          );
 
           const forcedNewItemPosition =
-            dragMode.current === "new"
-              ? targetSlotField?.newItemPosition
+            dragMode.current === "new" && targetSlotField?.type === "slot"
+              ? targetSlotField.newItemPosition
               : null;
 
           if (forcedNewItemPosition === "end") {

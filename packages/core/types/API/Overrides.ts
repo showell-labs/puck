@@ -85,9 +85,19 @@ export type FieldRenderFunctions<
 };
 
 export interface RenderOverrides {
+  /**
+   * Replaces the default `div` wrapper of slots and drop zones, e.g. with a
+   * React Native `View` to render pages on native.
+   *
+   * It also wraps the drop zones in the editor. There it must forward `ref` and
+   * spread the other props (such as `data-puck-dropzone`) onto a DOM element,
+   * or drag and drop stops working.
+   */
   slot?: RenderFunc<{
     children?: ReactNode;
     className?: string;
     style?: React.CSSProperties;
+    ref?: React.Ref<any>;
+    [prop: string]: unknown;
   }>;
 }

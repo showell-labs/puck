@@ -1,9 +1,136 @@
-Fork of [Puck](https://github.com/puckeditor/puck) with React Native rendering support.
+> **Showell fork of Puck.** See [FORK.md](FORK.md) for what the fork adds and how to sync and release it.
 
-Publish new version:
+<br /><br /><br />
 
+<div align="center">
+
+<a href="https://puckeditor.com?utm_source=readme&utm_medium=code&utm_campaign=repo&utm_contents=logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://res.cloudinary.com/die3nptcg/image/upload/Puck_Logo_White_RGB_j2rwgg.svg" height="100px" aria-label="Puck logo">
+    <img src="https://res.cloudinary.com/die3nptcg/image/upload/Puck_Logo_Black_RGB_dqsjag.svg" height="100px" aria-label="Puck logo">
+  </picture>
+</a>
+
+_The visual editor for React_
+
+[Documentation](https://puckeditor.com/docs?utm_source=readme&utm_medium=code&utm_campaign=repo&utm_contents=docs_link) • [Puck AI](https://puckeditor.com/docs/ai/overview?utm_source=readme&utm_medium=code&utm_campaign=repo&utm_contents=ai_link) • [Demo](https://demo.puckeditor.com/edit?utm_source=readme&utm_medium=code&utm_campaign=repo&utm_contents=demo_link) • [Discord](https://discord.gg/V9mDAhuxyZ)
+
+⭐️ Enjoying Puck? Please [leave a star](https://github.com/puckeditor/puck)!
+
+<br />
+
+[![GIF showing a page being created in the Puck Editor, with components being added, arranged, and customized in real time](https://github.com/user-attachments/assets/25e1ae25-ca5e-450f-afa0-01816830b731)](https://demo.puckeditor.com/edit)
+
+</div>
+
+## What is Puck?
+
+Puck is an open-source visual editor for React. Build drag-and-drop interfaces with your own components.
+
+Embed Puck as a React component in your existing application. You own your components and data, with no vendor lock-in.
+
+Puck's [MIT license](https://github.com/puckeditor/puck?tab=MIT-1-ov-file#readme) permits internal and commercial use.
+
+## Quick Start
+
+### 1. Install the package
+
+```sh
+npm i @puckeditor/core --save
 ```
-yarn build-core
+
+### 2. Render the editor
+
+```jsx
+// Editor.jsx
+import { Puck } from "@puckeditor/core";
+
+// Create Puck component config
+const config = {
+  components: {
+    HeadingBlock: {
+      fields: {
+        children: {
+          type: "text",
+        },
+      },
+      render: ({ children }) => {
+        return <h1>{children}</h1>;
+      },
+    },
+  },
+};
+
+// Describe the initial data
+const initialData = {};
+
+// Save pages to your backend (see step 4)
+const save = (data) => {};
+
+// Render Puck editor
+export function Editor() {
+  return <Puck config={config} data={initialData} onPublish={save} />;
+}
 ```
 
-Look for `measured-puck-v0.xx.tgz` in `packages/core` and upload it to Github.
+### 3. Render the page
+
+```jsx
+// Page.jsx
+import { Render } from "@puckeditor/core";
+
+export function Page() {
+  return <Render config={config} data={data} />;
+}
+```
+
+### 4. Choose a backend (optional)
+
+Puck is designed to integrate into your existing backend. If you don't already have one or are building a new app, consider Puck Cloud.
+
+## Puck Cloud
+
+[Puck Cloud](https://puckeditor.com/docs/cloud/overview) is our modular, hosted backend for Puck with a versioned page database, managed authentication, and much more. It's best for when you have no existing backend or database, and is free to start.
+
+To configure it, run the Puck CLI, and select the modules you require:
+
+```sh
+npx @puckeditor/core init
+```
+
+### Pages
+
+[Puck Pages](https://puckeditor.com/docs/cloud/pages/overview) is a hosted page store built for Puck, providing version history and data migrations.
+
+```sh
+npx @puckeditor/core add pages
+```
+
+### Auth
+
+[Puck Auth](https://puckeditor.com/docs/cloud/auth/overview) provides managed authentication for Puck, allowing users to sign-in with a Puck Cloud account.
+
+```sh
+npx @puckeditor/core add auth
+```
+
+### AI
+
+[Puck AI](https://puckeditor.com/docs/cloud/ai/overview) is an AI agent for Puck for generating interfaces directly from the editor.
+
+```sh
+npx @puckeditor/core add ai
+```
+
+## Community
+
+- [Discord server](https://discord.gg/D9e4E3MQVZ) for discussions
+- [awesome-puck](https://github.com/puckeditor/awesome-puck) community repo for plugins, custom fields & more
+
+## Get support
+
+If you have any questions about Puck, please open a [GitHub issue](https://github.com/puckeditor/puck/issues) or join us on [Discord](https://discord.gg/D9e4E3MQVZ).
+
+## License
+
+MIT © [The Puck Contributors](https://github.com/puckeditor/puck/graphs/contributors)

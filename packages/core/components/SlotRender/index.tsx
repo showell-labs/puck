@@ -23,15 +23,19 @@ export const ContextSlotRender = ({
       const contentIds =
         indexes.zones[`${componentId}:${zone}`]?.contentIds ?? [];
 
-      return contentIds.map((contentId) => indexes.nodes[contentId].flatData);
+      // Use `data`, not `flatData`: components need their nested props
+      // (e.g. object fields) unflattened
+      return contentIds.map((contentId) => indexes.nodes[contentId].data);
     })
   );
 
+  // Spread slot props first, so `content` from the store wins over the
+  // `content` the slot transform passes in (which can be empty here)
   return (
     <SlotRenderPure
-      content={slotContent}
-      zone={zone}
       {...slotProps}
+      zone={zone}
+      content={slotContent}
       config={config}
       metadata={metadata}
     />

@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { Config, Plugin } from "../../../types";
 import "@testing-library/jest-dom";
 import {
@@ -388,7 +395,14 @@ describe("Puck", () => {
             ),
           },
           Child: {
-            render: () => <div>Child</div>,
+            fields: {
+              title: {
+                type: "object",
+                objectFields: { text: { type: "text" } },
+              },
+            },
+            // Reads a nested prop, so flattened props would render nothing
+            render: ({ title }: any) => <div>{title?.text}</div>,
           },
         },
       };
@@ -402,7 +416,12 @@ describe("Puck", () => {
                 type: "Parent",
                 props: {
                   id: "Parent-1",
-                  items: [{ type: "Child", props: { id: "Child-1" } }],
+                  items: [
+                    {
+                      type: "Child",
+                      props: { id: "Child-1", title: { text: "Child" } },
+                    },
+                  ],
                 },
               },
             ],
@@ -420,6 +439,7 @@ describe("Puck", () => {
 
       const wrapper = screen.getByTestId("carousel-scroll-view");
       expect(wrapper).toHaveAttribute("data-puck-dropzone");
+      expect(within(wrapper).getByText("Child")).toBeInTheDocument();
 
       await act(async () => {
         jest.advanceTimersByTime(60);
@@ -429,6 +449,11 @@ describe("Puck", () => {
         const loadingWrapper = screen.getByTestId("carousel-scroll-view");
         expect(loadingWrapper).not.toHaveAttribute("data-puck-dropzone");
       });
+
+      // While loading, the slot keeps both its wrapper props and its children
+      const loadingWrapper = screen.getByTestId("carousel-scroll-view");
+      expect(loadingWrapper).toHaveClass("carousel-slot");
+      expect(within(loadingWrapper).getByText("Child")).toBeInTheDocument();
 
       await act(async () => {
         resolveParentData?.();
@@ -440,6 +465,9 @@ describe("Puck", () => {
         const resolvedWrapper = screen.getByTestId("carousel-scroll-view");
         expect(resolvedWrapper).toHaveAttribute("data-puck-dropzone");
       });
+      expect(
+        within(screen.getByTestId("carousel-scroll-view")).getByText("Child")
+      ).toBeInTheDocument();
     } finally {
       jest.useRealTimers();
     }
